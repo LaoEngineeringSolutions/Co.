@@ -1,7 +1,7 @@
-// ===========================================
+// =========================================
 // LAO ENGINEERING SOLUTIONS
 // script.js
-// ===========================================
+// =========================================
 
 // ===============================
 // STICKY HEADER
@@ -11,13 +11,15 @@ const header = document.querySelector("header");
 
 window.addEventListener("scroll", () => {
 
-    if (window.scrollY > 80) {
+    if (window.scrollY > 60) {
 
-        header.classList.add("sticky");
+        header.style.background = "#071a30";
+        header.style.boxShadow = "0 5px 25px rgba(0,0,0,.25)";
 
     } else {
 
-        header.classList.remove("sticky");
+        header.style.background = "rgba(10,35,66,.96)";
+        header.style.boxShadow = "none";
 
     }
 
@@ -33,29 +35,19 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
         e.preventDefault();
 
-        document.querySelector(this.getAttribute("href")).scrollIntoView({
+        const target = document.querySelector(this.getAttribute("href"));
 
-            behavior:"smooth"
+        if(target){
 
-        });
+            target.scrollIntoView({
+
+                behavior:"smooth"
+
+            });
+
+        }
 
     });
-
-});
-
-// ===============================
-// ACTIVE NAVIGATION
-// ===============================
-
-const navLinks = document.querySelectorAll("nav a");
-
-navLinks.forEach(link=>{
-
-    if(link.href===window.location.href){
-
-        link.classList.add("active");
-
-    }
 
 });
 
@@ -63,21 +55,21 @@ navLinks.forEach(link=>{
 // SCROLL REVEAL
 // ===============================
 
-const reveals = document.querySelectorAll(
+const revealElements = document.querySelectorAll(
 
-".service-card, .project-card, .stat-card, .about, .why-us, .contact-preview"
+".about, .service-card, .project-card, .stat-card, .contact-item"
 
 );
 
 function reveal(){
 
-    const windowHeight = window.innerHeight;
-
-    reveals.forEach(item=>{
+    revealElements.forEach(item=>{
 
         const top = item.getBoundingClientRect().top;
 
-        if(top < windowHeight - 120){
+        const windowHeight = window.innerHeight;
+
+        if(top < windowHeight - 100){
 
             item.classList.add("show");
 
@@ -95,49 +87,43 @@ reveal();
 // COUNTER ANIMATION
 // ===============================
 
-const counters = document.querySelectorAll(".stat-card h2");
+const counters = document.querySelectorAll(".counter");
 
 let started = false;
 
-function startCounter(){
-
-    if(started) return;
+function counterAnimation(){
 
     const stats = document.querySelector(".stats");
 
     if(!stats) return;
 
-    const trigger = stats.getBoundingClientRect().top;
+    const top = stats.getBoundingClientRect().top;
 
-    if(trigger < window.innerHeight-100){
+    if(top < window.innerHeight-120 && !started){
 
         started = true;
 
         counters.forEach(counter=>{
 
-            const target = counter.innerText;
-
-            const number = parseInt(target);
-
-            if(isNaN(number)) return;
+            const target = +counter.dataset.target;
 
             let count = 0;
 
-            const speed = number / 120;
+            const speed = target / 120;
 
-            const update = ()=>{
+            function update(){
 
                 count += speed;
 
-                if(count < number){
+                if(count < target){
 
-                    counter.innerText = Math.floor(count)+"+";
+                    counter.innerText = Math.ceil(count);
 
                     requestAnimationFrame(update);
 
                 }else{
 
-                    counter.innerText = number+"+";
+                    counter.innerText = target;
 
                 }
 
@@ -151,9 +137,7 @@ function startCounter(){
 
 }
 
-window.addEventListener("scroll", startCounter);
-
-startCounter();
+window.addEventListener("scroll", counterAnimation);
 
 // ===============================
 // SCROLL TO TOP BUTTON
@@ -163,7 +147,7 @@ const topButton = document.createElement("button");
 
 topButton.innerHTML = "↑";
 
-topButton.id = "topBtn";
+topButton.id = "topButton";
 
 document.body.appendChild(topButton);
 
@@ -171,17 +155,17 @@ window.addEventListener("scroll",()=>{
 
     if(window.scrollY>500){
 
-        topButton.classList.add("show");
+        topButton.classList.add("visible");
 
     }else{
 
-        topButton.classList.remove("show");
+        topButton.classList.remove("visible");
 
     }
 
 });
 
-topButton.addEventListener("click",()=>{
+topButton.onclick=()=>{
 
     window.scrollTo({
 
@@ -191,98 +175,94 @@ topButton.addEventListener("click",()=>{
 
     });
 
-});
+};
 
 // ===============================
-// BUTTON RIPPLE EFFECT
+// ACTIVE NAVIGATION
 // ===============================
 
-const buttons = document.querySelectorAll("button");
+const sections = document.querySelectorAll("section");
 
-buttons.forEach(button=>{
+const navLinks = document.querySelectorAll("nav a");
 
-    button.addEventListener("click",function(e){
+window.addEventListener("scroll",()=>{
 
-        const ripple=document.createElement("span");
+    let current="";
 
-        ripple.classList.add("ripple");
+    sections.forEach(section=>{
 
-        this.appendChild(ripple);
+        const sectionTop=section.offsetTop-120;
 
-        const x=e.clientX-this.offsetLeft;
+        const sectionHeight=section.clientHeight;
 
-        const y=e.clientY-this.offsetTop;
+        if(pageYOffset>=sectionTop){
 
-        ripple.style.left=x+"px";
+            current=section.getAttribute("id");
 
-        ripple.style.top=y+"px";
+        }
 
-        setTimeout(()=>{
+    });
 
-            ripple.remove();
+    navLinks.forEach(link=>{
 
-        },600);
+        link.classList.remove("active");
+
+        if(link.getAttribute("href")==="#"+current){
+
+            link.classList.add("active");
+
+        }
 
     });
 
 });
 
 // ===============================
-// HERO TYPING EFFECT
+// HERO PARALLAX
 // ===============================
 
-const heroTitle=document.querySelector(".hero h1");
+window.addEventListener("scroll",()=>{
 
-if(heroTitle){
+    const hero=document.querySelector(".hero");
 
-const text=heroTitle.innerHTML;
-
-heroTitle.innerHTML="";
-
-let i=0;
-
-function typing(){
-
-    if(i<text.length){
-
-        heroTitle.innerHTML+=text.charAt(i);
-
-        i++;
-
-        setTimeout(typing,35);
-
-    }
-
-}
-
-typing();
-
-}
-
-// ===============================
-// IMAGE HOVER ZOOM
-// ===============================
-
-const images=document.querySelectorAll(".project-card img");
-
-images.forEach(img=>{
-
-img.addEventListener("mouseenter",()=>{
-
-img.style.transform="scale(1.08)";
+    hero.style.backgroundPositionY=window.scrollY*0.45+"px";
 
 });
 
-img.addEventListener("mouseleave",()=>{
+// ===============================
+// BUTTON RIPPLE
+// ===============================
 
-img.style.transform="scale(1)";
+document.querySelectorAll("button").forEach(button=>{
+
+button.addEventListener("click",function(e){
+
+const ripple=document.createElement("span");
+
+ripple.classList.add("ripple");
+
+this.appendChild(ripple);
+
+const x=e.clientX-this.offsetLeft;
+
+const y=e.clientY-this.offsetTop;
+
+ripple.style.left=x+"px";
+
+ripple.style.top=y+"px";
+
+setTimeout(()=>{
+
+ripple.remove();
+
+},600);
 
 });
 
 });
 
 // ===============================
-// PRELOADER SUPPORT
+// LOADER
 // ===============================
 
 window.addEventListener("load",()=>{
@@ -291,7 +271,7 @@ const loader=document.querySelector(".loader");
 
 if(loader){
 
-loader.classList.add("loader-hidden");
+loader.style.opacity="0";
 
 setTimeout(()=>{
 
@@ -303,12 +283,48 @@ loader.remove();
 
 });
 
-console.log("================================");
+// ===============================
+// RANDOM HERO QUOTES
+// ===============================
 
-console.log("LAO ENGINEERING SOLUTIONS");
+const quotes=[
 
-console.log("Website Loaded Successfully");
+"Engineering Tomorrow.",
 
-console.log("Created by Ivan Lao");
+"Powering Innovation.",
 
-console.log("================================");
+"Design. Build. Inspire.",
+
+"Precision Meets Creativity."
+
+];
+
+const heroTitle=document.querySelector(".hero h4");
+
+if(heroTitle){
+
+let i=0;
+
+setInterval(()=>{
+
+heroTitle.innerHTML=quotes[i];
+
+i++;
+
+if(i>=quotes.length){
+
+i=0;
+
+}
+
+},3500);
+
+}
+
+// ===============================
+// CONSOLE MESSAGE
+// ===============================
+
+console.log("%cLAO ENGINEERING SOLUTIONS","color:#FFC300;font-size:22px;font-weight:bold;");
+
+console.log("Website Loaded Successfully 🚀");
