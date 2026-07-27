@@ -79,16 +79,40 @@ header{
 
 }
 
-.logo img{
+.les-logo{
 
     width:70px;
+
     height:70px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    font-size:32px;
+
+    font-weight:800;
+
+    color:white;
+
+    border:3px solid #FFC300;
 
     border-radius:50%;
 
-    background:white;
+    letter-spacing:2px;
 
-    padding:5px;
+    transition:.4s;
+
+}
+
+
+.les-logo:hover{
+
+    transform:rotate(10deg) scale(1.1);
+
+    color:#FFC300;
 
 }
 
